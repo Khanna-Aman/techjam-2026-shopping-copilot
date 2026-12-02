@@ -3,6 +3,10 @@
 **0.963 TechnicalScore — 9.03× the supplied weak-BM25 baseline across 200 public sessions.**
 
 [![CI](https://github.com/Khanna-Aman/techjam-2026-shopping-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/Khanna-Aman/techjam-2026-shopping-copilot/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python 3.10+ Stdlib-Only](https://img.shields.io/badge/python-3.10%2B%20stdlib--only-2dd4bf.svg)](requirements.txt)
+
+[Architecture](ARCHITECTURE.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Reproduce](REPRODUCE.md) · [Data Attribution](DATA_ATTRIBUTION.md)
 
 A stateful conversational shopping agent for the TechJam Conversational E-Commerce Search
 Challenge. It finds a hidden target product inside a frozen 50,000-item Amazon catalog by
@@ -23,6 +27,35 @@ and scores 9.0× the official baseline.**
 
 Measured with the **unmodified** official evaluator over the 200 public sessions.
 Reproduce with one command: `python -m evaluator.local_evaluator`.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/ablation-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="assets/ablation-light.png">
+    <img alt="Shopping Copilot official score and paired-bootstrap ablation forest plot" src="assets/ablation-dark.png" width="100%">
+  </picture>
+</p>
+
+<table>
+  <tr>
+    <td width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="assets/clarification-dark.png">
+        <source media="(prefers-color-scheme: light)" srcset="assets/clarification-light.png">
+        <img alt="Catalog answer yield prior and clarification strategy comparison" src="assets/clarification-dark.png" width="100%">
+      </picture>
+    </td>
+    <td width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="assets/dense-sweep-dark.png">
+        <source media="(prefers-color-scheme: light)" srcset="assets/dense-sweep-light.png">
+        <img alt="Dense retrieval weight sweep across 128D LSA, 384D MiniLM, and 768D BGE" src="assets/dense-sweep-dark.png" width="100%">
+      </picture>
+    </td>
+  </tr>
+</table>
+
+<sub>Charts are generated deterministically from <code>results/*.json</code> via <code>python -m tools.generate_charts</code>.</sub>
 
 Two caveats stated up front rather than buried: the supplied baseline is explicitly named
 `weak_bm25`, so the 9.03× multiple flatters this result — the [ablation](#ablation--one-mechanism-removed-at-a-time)
@@ -421,7 +454,7 @@ gzip -dkc catalog.jsonl.gz > data/catalog.jsonl
 python -m evaluator.local_evaluator
 
 # 3. everything else
-python -m pytest -q                                 # 280 tests
+python -m pytest -q                                 # 293 tests
 python -m tools.demo --scenario intent_override --index 1
 python -m tools.sweep --mode ablation
 python -m tools.robustness

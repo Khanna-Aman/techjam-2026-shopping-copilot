@@ -27,12 +27,11 @@ _ROOT = Path(__file__).resolve().parent.parent
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-from evaluator.local_evaluator import catalog_index, evaluate, load_jsonl  # noqa: E402
-
 from copilot.agent import ShoppingCopilot  # noqa: E402
 from copilot.catalog import CatalogIndex  # noqa: E402
 from copilot.config import DEFAULT_CONFIG, AgentConfig  # noqa: E402
 from copilot.llm import LLMReranker  # noqa: E402
+from evaluator.local_evaluator import catalog_index, evaluate, load_jsonl  # noqa: E402
 from tools.robustness import identity, run  # noqa: E402
 
 #: One mechanism disabled per row. Ordered roughly by expected impact.

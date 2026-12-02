@@ -66,17 +66,15 @@ _ROOT = Path(__file__).resolve().parent.parent
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
+from copilot.agent import ShoppingCopilot  # noqa: E402
+from copilot.catalog import CatalogIndex  # noqa: E402
+from copilot.config import DEFAULT_CONFIG, AgentConfig  # noqa: E402
 from evaluator.local_evaluator import (  # noqa: E402
     MAX_TURNS,
     catalog_index,
     evaluate,
     load_jsonl,
 )
-
-from copilot.agent import ShoppingCopilot  # noqa: E402
-from copilot.catalog import CatalogIndex  # noqa: E402
-from copilot.config import DEFAULT_CONFIG, AgentConfig  # noqa: E402
-
 from tools.stats import bootstrap_metrics  # noqa: E402
 
 #: The published scenario mix, as it appears in the 200 public sessions.
@@ -244,7 +242,7 @@ def _scenarios_for(count: int) -> list[str]:
     raw = [(name, count * share) for name, share in SCENARIO_MIX]
     counts = {name: int(value) for name, value in raw}
     shortfall = count - sum(counts.values())
-    for name, value in sorted(raw, key=lambda item: -(item[1] - int(item[1]))):
+    for name, _value in sorted(raw, key=lambda item: -(item[1] - int(item[1]))):
         if shortfall <= 0:
             break
         counts[name] += 1
@@ -267,7 +265,7 @@ def build_samples(
     scenarios = _scenarios_for(len(targets))
     rng.shuffle(scenarios)
     samples: list[dict] = []
-    for position, (asin, scenario) in enumerate(zip(targets, scenarios), start=1):
+    for position, (asin, scenario) in enumerate(zip(targets, scenarios, strict=True), start=1):
         samples.append(
             {
                 "sample_id": f"{prefix}_{position:05d}",

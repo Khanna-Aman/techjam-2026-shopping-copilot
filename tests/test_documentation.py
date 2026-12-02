@@ -352,7 +352,7 @@ def test_the_encoder_tier_table_matches_the_three_dense_bootstraps():
     rows = _table_rows('#### "You only tried a weak encoder"')
     assert len(rows) == 3, f"expected three encoder tiers, found {len(rows)}"
 
-    for encoder, _dim, best_label, delta, interval, worst, resolved in (
+    for encoder, _dim, _best_label, delta, interval, worst, resolved in (
         (r[0], r[1], r[2], r[3], r[4], r[5], r[6]) for r in rows
     ):
         ablations = tiers[encoder]
@@ -502,12 +502,12 @@ def test_the_yield_table_in_the_readme_matches_the_derivation():
     assert rows, "the P(yield) table was not found"
 
     header = _README[_README.index("### 3. A question that splits the pool"):]
-    header_row = next(l for l in header.splitlines() if l.strip().startswith("| attribute"))
+    header_row = next(line for line in header.splitlines() if line.strip().startswith("| attribute"))
     attributes = _cells(header_row)[1:]
     values = [_number(cell) for cell in rows[0][1:]]
     assert len(attributes) == len(values), "the P(yield) table is malformed"
 
-    for attribute, stated in zip(attributes, values):
+    for attribute, stated in zip(attributes, values, strict=True):
         key = "color" if attribute == "colour" else attribute
         assert stated == pytest.approx(report["measured"][key], abs=5e-4), attribute
 

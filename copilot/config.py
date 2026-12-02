@@ -150,6 +150,26 @@ class AgentConfig:
             raise ValueError(
                 f"clarify_strategy must be one of {STRATEGIES}, got {self.clarify_strategy!r}"
             )
+        if self.gate_min_constraints < 0:
+            raise ValueError(
+                f"gate_min_constraints must be >= 0, got {self.gate_min_constraints!r}"
+            )
+        if self.gate_list_size < 1:
+            raise ValueError(f"gate_list_size must be >= 1, got {self.gate_list_size!r}")
+        if self.gate_max_turn < 0:
+            raise ValueError(f"gate_max_turn must be >= 0, got {self.gate_max_turn!r}")
+        if self.llm_rerank_depth < 1:
+            raise ValueError(f"llm_rerank_depth must be >= 1, got {self.llm_rerank_depth!r}")
+        if self.min_candidates < 1:
+            raise ValueError(f"min_candidates must be >= 1, got {self.min_candidates!r}")
+        if self.global_fallback_limit < 1:
+            raise ValueError(
+                f"global_fallback_limit must be >= 1, got {self.global_fallback_limit!r}"
+            )
+        if not 0.0 <= self.mmr_lambda <= 1.0:
+            raise ValueError(f"mmr_lambda must be in [0, 1], got {self.mmr_lambda!r}")
+        if self.override_decay < 0.0:
+            raise ValueError(f"override_decay must be >= 0, got {self.override_decay!r}")
 
 
 DEFAULT_CONFIG = AgentConfig()

@@ -253,7 +253,7 @@ def _mmr(
     if not ordered:
         return []
     selected: list[int] = []
-    selected_tokens: list[set[str]] = []
+    selected_tokens: list[frozenset[str]] = []
     remaining = list(ordered)
     top = max(score for _, score in ordered) or 1.0
 

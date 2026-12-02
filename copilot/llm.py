@@ -155,7 +155,11 @@ class LLMReranker:
             f"Candidates:\n" + "\n".join(lines)
         )
 
-        response = self._client.messages.create(
+        client = self._client
+        if client is None:
+            raise RuntimeError("LLM client not initialised")
+
+        response = client.messages.create(
             model=self.config.llm_model,
             max_tokens=4096,
             system=_SYSTEM,

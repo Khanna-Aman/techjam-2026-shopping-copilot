@@ -199,7 +199,7 @@ GPU, nothing outside the Python standard library. 6 ms median per turn, 226 MB r
 
 | Question | Command |
 |---|---|
-| Does it hold up under test? | `python -m pytest -q` — 280 tests, 53 adversarial |
+| Does it hold up under test? | `python -m pytest -q` — 293 tests, 53 adversarial |
 | Is the evaluator unmodified? | `git log --oneline -- evaluator/` |
 | Which ablation rows are resolved? | `python -m tools.ablation_ci` |
 | Why not rank 1 more often? | `python -m tools.diagnose_rank` — 13 sessions left, none lost to ties |
@@ -220,7 +220,7 @@ GPU, nothing outside the Python standard library. 6 ms median per turn, 226 MB r
 | `tools.proxy_private --report` | instant |
 | `tools.robustness --report` | instant |
 | `evaluator.local_evaluator` | ~6 s warm, ~18 s cold |
-| `pytest -q` | ~4 s (280 tests) |
+| `pytest -q` | ~4 s (293 tests) |
 | `tools.sweep --mode ablation` | ~2 min (11 configurations) |
 | `tools.ablation_ci` | ~4 min (11 configurations plus bootstrap) |
 | `tools.robustness` (live) | ~5 min (5 perturbations) |

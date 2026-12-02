@@ -43,6 +43,10 @@ _ROOT = Path(__file__).resolve().parent.parent
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
+from copilot.agent import ShoppingCopilot  # noqa: E402
+from copilot.catalog import CatalogIndex  # noqa: E402
+from copilot.config import DEFAULT_CONFIG, AgentConfig  # noqa: E402
+from copilot.retrieval import candidate_pool  # noqa: E402
 from evaluator.local_evaluator import (  # noqa: E402
     MAX_TURNS,
     TOP_K,
@@ -54,11 +58,6 @@ from evaluator.local_evaluator import (  # noqa: E402
     materialize_hidden_fields,
     normalize_recommendations,
 )
-
-from copilot.agent import ShoppingCopilot  # noqa: E402
-from copilot.catalog import CatalogIndex  # noqa: E402
-from copilot.config import DEFAULT_CONFIG, AgentConfig  # noqa: E402
-from copilot.retrieval import candidate_pool  # noqa: E402
 
 #: Scores within this fraction of the target's are treated as ties rather than as genuine
 #: separations. The combined score is a sum of weighted terms of order 1, so a gap this
