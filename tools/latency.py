@@ -51,6 +51,8 @@ _ROOT = Path(__file__).resolve().parent.parent
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
+from copilot.agent import ShoppingCopilot  # noqa: E402
+from copilot.catalog import CatalogIndex  # noqa: E402
 from evaluator.local_evaluator import (  # noqa: E402
     MAX_TURNS,
     TOP_K,
@@ -62,9 +64,6 @@ from evaluator.local_evaluator import (  # noqa: E402
     materialize_hidden_fields,
     normalize_recommendations,
 )
-
-from copilot.agent import ShoppingCopilot  # noqa: E402
-from copilot.catalog import CatalogIndex  # noqa: E402
 
 
 def resident_bytes() -> int | None:
@@ -142,12 +141,12 @@ def _probe_agent_resident(catalog: str) -> float | None:
     """
     code = (
         "import json,sys;"
-        "sys.path.insert(0, %r);"
+        f"sys.path.insert(0, {str(_ROOT)!r});"
         "from copilot.catalog import CatalogIndex;"
         "from tools.latency import resident_bytes;"
-        "index = CatalogIndex(%r);"
+        f"index = CatalogIndex({catalog!r});"
         "print(json.dumps({'rss': resident_bytes(), 'terms': len(getattr(index, '_postings', ()) or ())}))"
-    ) % (str(_ROOT), catalog)
+    )
     try:
         finished = subprocess.run(
             [sys.executable, "-c", code], capture_output=True, text=True, timeout=600

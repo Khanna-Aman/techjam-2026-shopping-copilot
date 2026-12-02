@@ -40,13 +40,12 @@ _ROOT = Path(__file__).resolve().parent.parent
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
+from copilot.question import YIELD_PROBABILITY  # noqa: E402
 from evaluator.local_evaluator import (  # noqa: E402
     catalog_index,
     classify_constraint,
     intent_card,
 )
-
-from copilot.question import YIELD_PROBABILITY  # noqa: E402
 
 
 def derive(catalog: str) -> dict:

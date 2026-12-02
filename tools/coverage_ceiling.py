@@ -54,6 +54,10 @@ _ROOT = Path(__file__).resolve().parent.parent
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
+from copilot.agent import ShoppingCopilot  # noqa: E402
+from copilot.catalog import CatalogIndex  # noqa: E402
+from copilot.config import DEFAULT_CONFIG  # noqa: E402
+from copilot.retrieval import _score_pool  # noqa: E402
 from evaluator.local_evaluator import (  # noqa: E402
     MAX_TURNS,
     TOP_K,
@@ -65,11 +69,6 @@ from evaluator.local_evaluator import (  # noqa: E402
     materialize_hidden_fields,
     normalize_recommendations,
 )
-
-from copilot.agent import ShoppingCopilot  # noqa: E402
-from copilot.catalog import CatalogIndex  # noqa: E402
-from copilot.config import DEFAULT_CONFIG  # noqa: E402
-from copilot.retrieval import _score_pool  # noqa: E402
 
 
 def _coverage(products: dict, asin: str, constraints: list[str]) -> int:

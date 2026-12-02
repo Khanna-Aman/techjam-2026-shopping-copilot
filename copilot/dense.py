@@ -31,7 +31,9 @@ import json
 import math
 import mmap
 import struct
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 #: Bumped when the artifact layout changes, so an old directory is refused rather than
 #: misread. Version skew in a binary format is silent otherwise.
@@ -60,7 +62,7 @@ class DenseVectors:
         self._terms: mmap.mmap | None = None
         self._handles: list = []
         self._term_row: dict[str, int] = {}
-        self._unpack = None
+        self._unpack: Callable[[Any, int], tuple[float, ...]] | None = None
         self._doc_count = 0
         self._reason = "not loaded"
         try:
@@ -135,6 +137,13 @@ class DenseVectors:
         self._handles.clear()
         self._docs = None
         self._terms = None
+        self._unpack = None
+
+    def __enter__(self) -> DenseVectors:
+        return self
+
+    def __exit__(self, *_exc: object) -> None:
+        self.close()
 
     # ------------------------------------------------------------------------- status
     def available(self) -> bool:
@@ -160,7 +169,7 @@ class DenseVectors:
         because they had no co-occurrence structure to learn from, and BM25 scores them
         better anyway.
         """
-        if not self.available() or not tokens:
+        if not self.available() or self._unpack is None or self._terms is None or not tokens:
             return None
 
         total = [0.0] * self.dim
@@ -190,7 +199,13 @@ class DenseVectors:
 
     def similarity(self, query: tuple[float, ...], doc_id: int) -> float:
         """Cosine similarity. Both sides are unit vectors, so this is a dot product."""
-        if not self.available() or not 0 <= doc_id < self._doc_count:
+        if (
+            not self.available()
+            or self._unpack is None
+            or self._docs is None
+            or len(query) != self.dim
+            or not 0 <= doc_id < self._doc_count
+        ):
             return 0.0
         row = self._unpack(self._docs, doc_id * self.dim * _BYTES_PER_VALUE)
         return sum(map(float.__mul__, query, row))

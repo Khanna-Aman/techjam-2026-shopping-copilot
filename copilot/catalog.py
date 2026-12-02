@@ -29,8 +29,8 @@ from collections import defaultdict
 from pathlib import Path
 
 from copilot.text import (
-    COLORS,
     COLOR_RE,
+    COLORS,
     MATERIAL_RE,
     MATERIALS,
     coarse_category,

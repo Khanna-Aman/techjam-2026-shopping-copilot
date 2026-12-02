@@ -24,7 +24,6 @@ import argparse
 import json
 import random
 import re
-import statistics
 import sys
 import uuid
 from collections import defaultdict

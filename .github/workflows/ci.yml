@@ -1,15 +1,12 @@
 name: CI
 
-# Two questions this answers, both of which the submission rules make consequential:
+# Answers three questions enforced by the submission rules and portfolio engineering bar:
 #
-#   1. Does it run anywhere other than the machine it was written on? The agent is standard
-#      library only, but "should be portable" and "is portable" are different claims, and
-#      the organiser reserves the right to score under their own CPU, memory, timeout and
-#      network restrictions.
-#   2. Is the committed score real? The reproduce job downloads the frozen catalog from the
-#      organiser's own release, runs the unmodified evaluator, and fails if the result
-#      disagrees with results/official_evaluation.json. The number in the README is
-#      therefore checked by machine on every push, not asserted by its author.
+#   1. Does the stdlib-only agent stay clean, typed, and lint-free (`lint`)?
+#   2. Does it run across Linux, macOS, and Windows on Python 3.10 & 3.12 with zero
+#      third-party runtime dependencies (`tests`)?
+#   3. Does the unmodified official evaluator reproduce results/official_evaluation.json
+#      without touching any organizer-owned files (`reproduce`)?
 
 on:
   push:
@@ -17,26 +14,51 @@ on:
   pull_request:
   workflow_dispatch:
 
-# Least privilege: nothing here writes to the repository, publishes a package or comments
-# on a pull request, so the workflow token does not need the write scopes it would inherit
-# by default. Declared explicitly rather than relying on the repository-level setting,
-# because that setting is invisible to anyone reading this file.
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
+  lint:
+    name: lint & typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Install lint and typecheck tools
+        run: python -m pip install --upgrade pip ruff mypy pytest
+
+      - name: Run Ruff
+        run: ruff check copilot/ tools/ tests/
+
+      - name: Run Mypy
+        run: mypy copilot/
+
   tests:
     name: tests · ${{ matrix.os }} · py${{ matrix.python }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
         python: ["3.10", "3.12"]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: ${{ matrix.python }}
 
@@ -56,20 +78,22 @@ jobs:
   reproduce:
     name: reproduce the official score
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           # Full history: the final step walks commits back to the participant kit to prove
           # the evaluator was never touched, which a shallow clone cannot resolve.
           fetch-depth: 0
+          persist-credentials: false
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
 
       - name: Cache the frozen catalog
         id: catalog-cache
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: data/catalog.jsonl
           key: catalog-participant-kit-v1

@@ -29,8 +29,8 @@ from copilot.dialogue import (
     NO_ADDITIONAL,
     OVERRIDE,
     parse_opening,
-    scan_category,
     parse_reply,
+    scan_category,
 )
 from copilot.llm import LLMReranker
 from copilot.question import choose_attribute, question_text

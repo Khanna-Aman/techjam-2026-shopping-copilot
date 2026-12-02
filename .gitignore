@@ -40,6 +40,7 @@ artifacts/*
 
 # Screenshots taken for the Devpost entry - not part of the deliverable.
 *.png
+!assets/*.png
 *.jpg
 *.jpeg
 *.gif

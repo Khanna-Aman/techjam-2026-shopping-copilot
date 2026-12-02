@@ -32,6 +32,8 @@ try:  # pragma: no cover - console-dependent
 except (AttributeError, OSError):
     pass
 
+from copilot.agent import ShoppingCopilot  # noqa: E402
+from copilot.catalog import CatalogIndex  # noqa: E402
 from evaluator.local_evaluator import (  # noqa: E402
     MAX_TURNS,
     TOP_K,
@@ -43,9 +45,6 @@ from evaluator.local_evaluator import (  # noqa: E402
     materialize_hidden_fields,
     normalize_recommendations,
 )
-
-from copilot.agent import ShoppingCopilot  # noqa: E402
-from copilot.catalog import CatalogIndex  # noqa: E402
 
 BAR = "=" * 78
 RULE = "-" * 78
